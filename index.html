@@ -32,10 +32,19 @@ h2{display:inline-block;font-size:30px;font-weight:900;text-transform:uppercase;
 .price small{display:block;font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;opacity:.85}
 .desc{color:#e2e2e2;font-size:14.5px;line-height:1.5;margin-top:5px;max-width:88%}
 .item.gold .desc{color:#4a3510}
+.addwrap{display:inline-flex;align-items:center;gap:9px;margin-top:9px;margin-right:10px;vertical-align:top}
 .add{margin-top:9px;background:transparent;color:var(--gold2);border:1.5px solid var(--gold);border-radius:999px;padding:6px 16px;font-weight:800;font-size:13px;cursor:pointer}
+.addwrap .add{margin-top:0}
 .item.gold .add{color:var(--ink);border-color:var(--ink)}
 .add:active{transform:scale(.97)}
 .add:disabled{opacity:.45}
+.plus{width:46px;height:46px;min-width:46px;border-radius:50%;border:2px solid #ffe9a8;background:linear-gradient(145deg,#ffe27a,#f5b921 55%,#d98e04);color:#171006;font-size:32px;font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 0 0 3px rgba(245,185,33,.22),0 4px 16px rgba(245,185,33,.55);touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+.plus:active{transform:scale(.92)}
+.plus.added{background:linear-gradient(145deg,#fff3b0,#ffd23f);transform:scale(1.14);box-shadow:0 0 0 6px rgba(255,210,63,.35),0 4px 20px rgba(255,210,63,.8)}
+.item.gold .plus{background:#171006;color:#ffd23f;border-color:#171006;box-shadow:0 3px 12px rgba(0,0,0,.35)}
+.item.gold .plus.added{background:#171006;color:#fff3b0}
+@keyframes cartpulse{0%{transform:scale(1)}45%{transform:scale(1.035)}100%{transform:scale(1)}}
+#cartbar.pulse{animation:cartpulse .35s ease}
 footer{text-align:center;color:#bdbdbd;font-size:13px;line-height:1.8;padding:44px 18px 10px}
 footer b{color:var(--gold2)}
 #cartbar{position:fixed;left:0;right:0;bottom:0;background:#141416;border-top:1px solid #8a6420;padding:12px 18px;display:none;z-index:9}
@@ -106,18 +115,24 @@ MENU.forEach((cat, ci) => {
       : `<span class="price">${p[0] ? `<small>${p[0]}</small>` : ""}R$ ${p[1]}</span>`).join("");
     const btns = it[2].map((p, pi) => p[1] === null
       ? `<button class="add" disabled>Preço a confirmar</button>`
-      : `<button class="add" onclick="add(${ci},${ii},${pi})">Adicionar${p[0] ? " · " + p[0] : ""} · R$ ${p[1]}</button>`).join(" ");
+      : `<span class="addwrap"><button class="add" onclick="add(${ci},${ii},${pi},this)">Adicionar${p[0] ? " · " + p[0] : ""} · R$ ${p[1]}</button><button class="plus" type="button" aria-label="Adicionar mais ${it[0]}${p[0] ? " " + p[0] : ""}" title="Adicionar mais um" onclick="add(${ci},${ii},${pi},this)">+</button></span>`).join(" ");
     html += `<div class="item${it[3] ? " gold" : ""}"><div class="row"><span class="name">${it[0]}</span><span class="dots"></span><span class="prices">${prices}</span></div>${it[1] ? `<p class="desc">${it[1]}</p>` : ""}${btns}</div>`;
   });
   html += `</section>`;
 });
 document.getElementById("nav").innerHTML = navHtml;
 document.getElementById("menu").innerHTML = html;
-function add(ci, ii, pi) {
+function add(ci, ii, pi, btn) {
   const it = MENU[ci][3][ii], p = it[2][pi];
   const key = ci + "-" + ii + "-" + pi;
   const cur = cart.get(key) || {name: it[0] + (p[0] ? " (" + p[0] + ")" : ""), price: p[1], qty: 0};
   cur.qty++; cart.set(key, cur); render();
+  if (btn && btn.classList.contains("plus")) {
+    btn.textContent = "✓"; btn.classList.add("added");
+    setTimeout(() => { btn.textContent = "+"; btn.classList.remove("added"); }, 750);
+  }
+  const bar = document.getElementById("cartbar");
+  bar.classList.remove("pulse"); void bar.offsetWidth; bar.classList.add("pulse");
 }
 function chg(key, d) {
   const cur = cart.get(key); if (!cur) return;
