@@ -136,7 +136,7 @@ document.getElementById("send").onclick = () => {
   const name = document.getElementById("cname").value.trim();
   const obs = document.getElementById("cobs").value.trim();
   let msg = "Olá, Seu Cumpade! Quero fazer um pedido:\n\n";
-  cart.forEach(v => { msg += `${v.qty}x ${v.name} — ${fmt(v.qty * v.price)}\n`; });
+  cart.forEach(v => { msg += `• ${v.qty}x ${v.name} - ${fmt(v.qty * v.price)}\n`; });
   msg += `\nTotal: ${fmt(t)}`;
   if (name) msg += `\nNome: ${name}`;
   if (obs) msg += `\nObservações: ${obs}`;
